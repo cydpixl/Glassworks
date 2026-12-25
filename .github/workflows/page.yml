@@ -18,7 +18,7 @@ jobs:
       name: github-pages
       url: ${{ steps.go.outputs.page_url }}glint/
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
       - run: mkdir -p site && cp -r apps/glint/web site/glint
       - uses: actions/upload-pages-artifact@v3
         with:
