@@ -18,6 +18,7 @@ Bug reports, ideas and code are welcome. For anything large, open an issue first
 | --- | --- |
 | Stow | `STOW_SCRIPT="wait 1;click 100 80;shot out.png;quit" stow.exe <folder>` |
 | Reel | `REEL_SCRIPT="..."` with `REEL_DATA=<empty folder>` |
+| Glint | `GLINT_SCRIPT="..."` with `GLINT_DATA=<empty folder>` and `GLINT_LANE=<any word>`; `GLINT_PAGE` names the page the code leads to, such as a local copy of `web/`. It prints its link |
 | Pulse | `PULSE_SCRIPT="..."` with `PULSE_DATA=<empty folder>`; `PULSE_DEMO=1` shows a made-up PC |
 | Glassworks | `GLASSWORKS_SCRIPT="..."` |
 | Cut | `cut --dev view=editor in=some.png out=shot.png` |

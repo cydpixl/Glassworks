@@ -1,8 +1,8 @@
-# Builds the four apps and packs them into dist\Glassworks.exe.
+# Builds the five apps and packs them into dist\Glassworks.exe.
 #   pwsh scripts/build.ps1               everything
 #   pwsh scripts/build.ps1 -Only pulse   one app, into apps\pulse\dist
 #   pwsh scripts/build.ps1 -Jobs 4       leaves processor cores for other work
-param([ValidateSet('cut', 'stow', 'reel', 'pulse')][string]$Only, [int]$Jobs = 0)
+param([ValidateSet('cut', 'stow', 'reel', 'pulse', 'glint')][string]$Only, [int]$Jobs = 0)
 $ErrorActionPreference = 'Stop'
 $root = Split-Path $PSScriptRoot
 if ($Jobs) { $env:CARGO_BUILD_JOBS = $Jobs }
@@ -28,22 +28,23 @@ function Get-Mpv {
 function Build-App($name) {
     Push-Location "$root\apps\$name"
     try {
-        cargo build --release --locked
+        cargo build --release --locked --workspace
         if ($LASTEXITCODE) { throw "$name did not build" }
         Remove-Item dist -Recurse -Force -ErrorAction Ignore
         New-Item -ItemType Directory dist | Out-Null
         Copy-Item "target\release\$name.exe", LICENSES.txt dist
         if ($name -eq 'reel') { Copy-Item vendor\mpv\libmpv-2.dll dist }
+        if ($name -eq 'glint') { Copy-Item target\release\glintcam.dll dist }
     } finally { Pop-Location }
 }
 
 if (-not $Only -or $Only -eq 'reel') { Get-Mpv }
-foreach ($a in $(if ($Only) { $Only } else { 'cut', 'stow', 'reel', 'pulse' })) { Build-App $a }
+foreach ($a in $(if ($Only) { $Only } else { 'cut', 'stow', 'reel', 'pulse', 'glint' })) { Build-App $a }
 if ($Only) { return }
 
 Push-Location "$root\apps\glassworks"
 try {
-    cargo run --release --locked --example pack -- cut=../cut/dist stow=../stow/dist reel=../reel/dist pulse=../pulse/dist
+    cargo run --release --locked --example pack -- cut=../cut/dist stow=../stow/dist reel=../reel/dist pulse=../pulse/dist glint=../glint/dist
     if ($LASTEXITCODE) { throw 'The apps could not be packed' }
     cargo build --release --locked
     if ($LASTEXITCODE) { throw 'Glassworks did not build' }

@@ -14,7 +14,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        app: [cut, stow, reel, pulse, glassworks]
+        app: [cut, stow, reel, pulse, glint, glassworks]
     defaults:
       run:
         working-directory: apps/${{ matrix.app }}
@@ -26,5 +26,5 @@ jobs:
             ~/.cargo/registry
             apps/${{ matrix.app }}/target
           key: ${{ matrix.app }}-${{ hashFiles(format('apps/{0}/Cargo.lock', matrix.app)) }}
-      - run: cargo build --release --locked
-      - run: cargo test --release --locked
+      - run: cargo build --release --locked --workspace
+      - run: cargo test --release --locked --workspace

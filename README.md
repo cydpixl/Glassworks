@@ -9,7 +9,7 @@
   <a href="CHANGELOG.md">Changes</a>
 </p>
 
-Four Windows apps that replace the ones you use every day, drawn in liquid glass and written in Rust.
+Five Windows apps that replace the ones you use every day, drawn in liquid glass and written in Rust.
 No Electron, no web view, no account, no telemetry.
 
 | | Takes the place of | In one line |
@@ -18,17 +18,18 @@ No Electron, no web view, no account, no telemetry.
 | <img src="apps/glassworks/assets/stow.png" width="40"> **[Stow](apps/stow)** | File Explorer | Folders that lay themselves out, and tidy themselves if you ask |
 | <img src="apps/glassworks/assets/reel.png" width="40"> **[Reel](apps/reel)** | Media Player | Films, shows and music, with artwork, captions and lyrics |
 | <img src="apps/glassworks/assets/pulse.png" width="40"> **[Pulse](apps/pulse)** | Task Manager | Everything Task Manager does, in plain words, and a lot it does not |
+| <img src="apps/glassworks/assets/glint.png" width="40"> **[Glint](apps/glint)** | A webcam | Your phone as a webcam: scan a code, nothing to install on the phone |
 
 ## Install
 
 1. Download **`Glassworks.exe`** from the [latest release](../../releases/latest).
 2. Open it, choose the apps you want, press **Install**.
-3. Windows asks once for permission if you chose Cut or Pulse. They go into Program Files so that they can work above
-   other windows that run as administrator.
+3. Windows asks once for permission if you chose Cut, Pulse or Glint. They go into Program Files: Cut and Pulse so that they
+   can work above windows that run as administrator, Glint because Windows' camera service loads its webcam.
 
 The same window later opens, updates and removes the apps. You find it in the Start menu as *Glassworks*.
 
-<img src="docs/images/glassworks.webp" alt="The installer with the four apps" width="640">
+<img src="docs/images/glassworks.webp" alt="The installer with the five apps" width="640">
 
 > [!NOTE]
 > The program is not code-signed, so SmartScreen may say *Windows protected your PC*. Choose **More info**, then
@@ -94,6 +95,20 @@ The same window later opens, updates and removes the apps. You find it in the St
 - Pause an app, slow it down, put it first, or make it start that way every time.
 - *Who is using this file?* Drop the file that will not delete.
 - Clean up, startup apps, services, connections, users, 30 days of history, and a small view that stays on top.
+
+### Glint
+
+<p>
+<img src="docs/images/glint-looks.webp" alt="Glint with its looks open" width="74%">
+<img src="docs/images/glint-phone.webp" alt="The page on the phone" width="23%">
+</p>
+
+- Scan the code on the screen, and every program on the PC has the phone's camera. Nothing to install on the phone.
+- Ultra wide, main, telephoto and front, each with a name of your own. Zoom, light and exposure from phone or PC.
+- 17 looks shown live, face following, a blurred or changed background, a logo on top, 720p to 4K.
+- Scenes that come by themselves when a program starts to use the webcam.
+- Photos, films, freeze and hide, with shortcuts that work everywhere.
+- The picture goes straight from phone to PC, encrypted, and never leaves your network.
 
 ## Make them yours
 

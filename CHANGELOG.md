@@ -1,5 +1,11 @@
 # Changes
 
+## 1.1.0
+
+- New app, **Glint 1.0.0**: a phone as a webcam. Scan a code, and every program on the PC has the phone's camera, with all
+  its lenses, looks, backgrounds, face framing and scenes. Nothing to install on the phone.
+- **Glassworks 1.1.0** has room for five.
+
 ## 1.0.1
 
 - **Pulse 1.0.1**: rows in *History* no longer trade places when they show the same time, and hold still under the

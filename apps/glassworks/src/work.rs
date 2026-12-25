@@ -25,11 +25,12 @@ pub struct App {
     pub admin: bool,
     pub icon: &'static [u8],
 }
-pub const APPS: [App; 4] = [
+pub const APPS: [App; 5] = [
     App { name: "cut", title: "Cut", line: "Snips and pictures", admin: true, icon: include_bytes!("../assets/cut.png") },
     App { name: "stow", title: "Stow", line: "Files", admin: false, icon: include_bytes!("../assets/stow.png") },
     App { name: "reel", title: "Reel", line: "Films and music", admin: false, icon: include_bytes!("../assets/reel.png") },
     App { name: "pulse", title: "Pulse", line: "Task manager", admin: true, icon: include_bytes!("../assets/pulse.png") },
+    App { name: "glint", title: "Glint", line: "Your phone as a webcam", admin: true, icon: include_bytes!("../assets/glint.png") },
 ];
 
 #[derive(Deserialize, Clone)]

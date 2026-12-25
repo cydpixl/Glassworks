@@ -1,0 +1,27 @@
+name: Phone page
+# the page a phone opens for Glint: https://cydpixl.github.io/Glassworks/glint/
+on:
+  push:
+    branches: [main]
+    paths: ['apps/glint/web/**', '.github/workflows/page.yml']
+  workflow_dispatch:
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+concurrency:
+  group: pages
+jobs:
+  page:
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.go.outputs.page_url }}glint/
+    steps:
+      - uses: actions/checkout@v4
+      - run: mkdir -p site && cp -r apps/glint/web site/glint
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: site
+      - id: go
+        uses: actions/deploy-pages@v4

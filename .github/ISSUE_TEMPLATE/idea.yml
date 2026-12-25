@@ -6,7 +6,7 @@ body:
     id: app
     attributes:
       label: App
-      options: [Cut, Stow, Reel, Pulse, Glassworks, All of them]
+      options: [Cut, Stow, Reel, Pulse, Glint, Glassworks, All of them]
     validations: { required: true }
   - type: textarea
     id: what

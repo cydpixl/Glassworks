@@ -20,7 +20,7 @@ field that bends what lies behind it, with blur, thickness and a coloured rim. D
 The backdrop is copied **once per frame**, before any glass is drawn. Copying it per panel is what made overlapping
 panels flicker.
 
-`look.rs` holds the backgrounds and colours, `ui.rs` the controls. The files are the same in Stow, Reel, Pulse and
+`look.rs` holds the backgrounds and colours, `ui.rs` the controls. The files are the same in Stow, Reel, Pulse, Glint and
 Glassworks except for names. If you fix one, fix the others.
 
 ## Cut
@@ -44,6 +44,14 @@ finds or writes captions, `db.rs` is a SQLite library. A small tray helper watch
 milliseconds. Graphics, disk and clock speed come from Windows' performance counters, temperatures from NVIDIA's own
 library if it is there. `trail.rs` remembers, `guard.rs` watches, `act.rs` does. `know.rs` is the list of what common
 processes are: additions are very welcome.
+
+## Glint
+
+The phone's page (`web/`) knows from the code where the PC is, its certificate and a secret, so it writes the PC's WebRTC
+answer itself and calls; `net.rs` answers. The real offer for the picture goes over the data channel that this opens.
+`engine.rs` is one thread that decodes, draws with Direct3D and hands the result on; `hub.rs` is what goes on while the
+window is hidden. `cam/` is a Media Foundation source that Windows' camera service loads. It makes a piece of shared
+memory (`shared/lane.rs`) only while a program looks, which is how the app knows that it is wanted.
 
 ## Glassworks
 

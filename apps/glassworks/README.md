@@ -1,6 +1,6 @@
 # Glassworks
 
-The window that installs, opens, updates and removes Cut, Stow, Reel and Pulse.
+The window that installs, opens, updates and removes Cut, Stow, Reel, Pulse and Glint.
 
 `pwsh ../../scripts/build.ps1` builds the apps, packs them into `payload.bin` and builds this around it. A plain
 `cargo build` works too, but has no apps inside.

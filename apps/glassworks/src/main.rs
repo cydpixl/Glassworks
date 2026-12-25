@@ -84,7 +84,7 @@ struct Main {
     logo: egui::TextureHandle,
     seen: Vec<Seen>,
     looked: Instant,
-    on: [bool; 4],
+    on: [bool; APPS.len()],
     state: Vec<State>,
     busy: bool,
     /// the bin was pressed once
@@ -154,7 +154,7 @@ impl Main {
             seen,
             looked: Instant::now(),
             on,
-            state: vec![State::Idle; 4],
+            state: vec![State::Idle; APPS.len()],
             busy: false,
             sure: None,
             tell,
@@ -163,7 +163,7 @@ impl Main {
         })
     }
     fn install(&mut self, ctx: &Context) {
-        let list: Vec<usize> = (0..4).filter(|&i| self.on[i] && self.seen[i].wants()).collect();
+        let list: Vec<usize> = (0..APPS.len()).filter(|&i| self.on[i] && self.seen[i].wants()).collect();
         if self.busy || list.is_empty() {
             return;
         }
@@ -343,7 +343,7 @@ impl eframe::App for Main {
         if !self.busy && !testing() && self.looked.elapsed() > Duration::from_secs(3) {
             self.looked = Instant::now();
             let now = look_around();
-            for i in 0..4 {
+            for i in 0..APPS.len() {
                 if now[i].have != self.seen[i].have {
                     self.on[i] = now[i].wants();
                 }
@@ -375,18 +375,18 @@ impl eframe::App for Main {
         ui.painter().image(self.logo.id(), Rect::from_center_size(pos2(x, 74.0), Vec2::splat(84.0)), Rect::from_min_max(pos2(0.0, 0.0), pos2(1.0, 1.0)), Color32::WHITE);
         text(ui.painter(), pos2(x, 142.0), Align2::CENTER_CENTER, "Glassworks", 36.0, 700, ink);
 
-        let (w, h, gap) = (372.0, 150.0, 16.0);
-        for i in 0..4 {
-            let at = pos2(x - w - gap / 2.0 + (w + gap) * (i % 2) as f32, 190.0 + (h + gap) * (i / 2) as f32);
+        let (w, h, gap) = (372.0, 134.0, 14.0);
+        for i in 0..APPS.len() {
+            let at = pos2(x - w - gap / 2.0 + (w + gap) * (i % 2) as f32, 182.0 + (h + gap) * (i / 2) as f32);
             self.card(ui, i, Rect::from_min_size(at, vec2(w, h)));
         }
-        let picked: Vec<usize> = (0..4).filter(|&i| self.on[i] && self.seen[i].wants()).collect();
+        let picked: Vec<usize> = (0..APPS.len()).filter(|&i| self.on[i] && self.seen[i].wants()).collect();
         if !self.busy && !picked.is_empty() {
             let word = if picked.iter().all(|&i| self.seen[i].have.is_some()) { "Update" } else { "Install" };
             let shield = if picked.iter().any(|&i| APPS[i].admin) { ic::SHIELD } else { "" };
             let a = self.theme.accent;
             let fg = if a.r() as u32 + a.g() as u32 + a.b() as u32 > 420 { Color32::from_rgb(16, 14, 22) } else { Color32::WHITE };
-            if solid(ui, Rect::from_center_size(pos2(x, 574.0), vec2(190.0, 50.0)), "go", shield, word, fg, a) || ctx.input(|i| i.key_pressed(egui::Key::Enter)) {
+            if solid(ui, Rect::from_center_size(pos2(x + (w + gap) / 2.0, 182.0 + (h + gap) * 2.0 + h / 2.0), vec2(190.0, 50.0)), "go", shield, word, fg, a) || ctx.input(|i| i.key_pressed(egui::Key::Enter)) {
                 self.install(&ctx);
             }
         }

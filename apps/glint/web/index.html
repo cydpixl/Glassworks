@@ -1,0 +1,74 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Glint</title>
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; font-src 'self'; img-src 'self' data:; media-src 'self' blob: mediastream:; manifest-src 'self'; connect-src 'self'; base-uri 'none'; form-action 'none'">
+<meta name="referrer" content="no-referrer">
+<meta name="description" content="Your phone as a webcam">
+<meta name="theme-color" content="#000000">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Glint">
+<link rel="apple-touch-icon" href="icon-180.png">
+<link rel="icon" href="icon-192.png">
+<link rel="preload" href="fonts/icons.woff" as="font" type="font/woff" crossorigin>
+<link rel="stylesheet" href="style.css">
+</head>
+<body class="start">
+<div id="room" aria-hidden="true"><i></i><i></i><i></i></div>
+
+<main id="stage">
+  <video id="video" playsinline muted autoplay disablepictureinpicture></video>
+  <div id="lines" hidden></div>
+  <div id="ring" hidden></div>
+  <div id="factor" hidden></div>
+</main>
+
+<section id="hello">
+  <img src="icon-512.png" alt="">
+  <h1>Glint</h1>
+  <p id="words"></p>
+  <button id="go" class="main" hidden></button>
+</section>
+
+<header id="top" class="live">
+  <div id="status" class="glass pill"><b></b><span></span></div>
+  <div class="glass pill tools">
+    <button id="dark" class="i" aria-label="Dark screen"></button>
+    <button id="more" class="i" aria-label="Settings"></button>
+  </div>
+</header>
+
+<footer id="dock" class="live">
+  <nav id="lens" class="glass pill"></nav>
+  <div id="row">
+    <button id="flash" class="glass orb i" aria-label="Light"></button>
+    <button id="rec" class="glass orb" aria-label="Record"><b></b></button>
+    <button id="shot" class="glass" aria-label="Photo"><b></b></button>
+    <button id="hide" class="glass orb i" aria-label="Hide the picture"></button>
+    <button id="flip" class="glass orb i" aria-label="Turn round"></button>
+  </div>
+</footer>
+
+<div id="shade" hidden></div>
+<aside id="sheet" class="glass" aria-hidden="true">
+  <i id="grip"></i>
+  <h2>Cameras</h2>
+  <ul id="cams"></ul>
+  <label id="exposurerow" class="slide"><span>Exposure</span><output></output><input id="exposure" type="range"></label>
+  <h2>Picture</h2>
+  <div class="line"><span>Quality</span><div class="pick" id="lines-pick"><button value="720">720p</button><button value="1080">1080p</button><button value="2160">4K</button></div></div>
+  <div class="line"><span>Per second</span><div class="pick" id="fps-pick"><button value="24">24</button><button value="30">30</button><button value="60">60</button></div></div>
+  <div class="line"><span>Mirror this screen</span><button id="mirror" class="switch" role="switch"></button></div>
+  <div class="line"><span>Grid</span><button id="grid" class="switch" role="switch"></button></div>
+  <div class="line"><span id="stats"></span><button id="forget" class="quiet">Disconnect</button></div>
+</aside>
+
+<div id="black" hidden><b></b></div>
+<div id="note" class="glass pill" role="status" hidden></div>
+<script type="module" src="app.js"></script>
+</body>
+</html>
