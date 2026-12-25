@@ -186,7 +186,8 @@ impl Trail {
     /// Added up over the last `n` days, today included.
     pub fn total(&self, n: usize) -> Vec<(String, Use)> {
         let from = day(now() - (n as i64 - 1) * 86400);
-        let mut m: HashMap<&String, Use> = HashMap::new();
+        // in a fixed order: equal rows must not trade places from one picture to the next
+        let mut m: BTreeMap<&String, Use> = BTreeMap::new();
         for (_, d) in self.days.range(from..) {
             for (k, u) in d {
                 let e = m.entry(k).or_default();
@@ -252,6 +253,21 @@ mod tests {
         let u = t.total(2).pop().unwrap().1;
         assert_eq!(u.open, 20.0);
         assert!((u.cpu - 40.0).abs() < 0.01, "{}", u.cpu);
+    }
+    #[test]
+    fn equal_rows_stay_in_order() {
+        let mut t = Trail::default();
+        let d = t.days.entry(day(now())).or_default();
+        for i in 0..200 {
+            d.insert(format!("app{i}"), Use { name: format!("App {}", i % 20), open: 60.0, ..Default::default() });
+        }
+        let names = |t: &Trail| t.total(1).into_iter().map(|u| u.0).collect::<Vec<_>>();
+        let first = names(&t);
+        for _ in 0..20 {
+            // reading it from disk again must not matter either
+            t.days = serde_json::from_slice(&serde_json::to_vec(&t.days).unwrap()).unwrap();
+            assert_eq!(names(&t), first);
+        }
     }
     #[test]
     fn finds_the_slow_moment() {

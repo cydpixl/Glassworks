@@ -1122,17 +1122,22 @@ fn history(a: &mut App, ui: &mut Ui, area: Rect) {
     let mut v = a.shared.trail.lock().unwrap().total(a.days);
     v.retain(|(k, u)| has(&find, &u.name) || has(&find, k));
     let (by, up) = *a.sort.entry(Page::History).or_insert((1, false));
+    let whole = |s: f64| if s < 60.0 { 0 } else { s as u64 / 60 };
     v.sort_by(|(_, x), (_, y)| {
         let o = match by {
             0 => y.name.to_lowercase().cmp(&x.name.to_lowercase()),
-            1 => x.front.total_cmp(&y.front).then(x.open.total_cmp(&y.open)),
-            2 => x.open.total_cmp(&y.open),
+            // whole minutes: what reads the same counts as the same
+            1 => whole(x.front).cmp(&whole(y.front)).then(whole(x.open).cmp(&whole(y.open))),
+            2 => whole(x.open).cmp(&whole(y.open)),
             3 => x.cpu.total_cmp(&y.cpu),
             4 => x.disk.total_cmp(&y.disk),
             _ => x.net.total_cmp(&y.net),
         };
-        if up != (by == 0) { o } else { o.reverse() }
+        let o = if up != (by == 0) { o } else { o.reverse() };
+        o.then_with(|| x.name.to_lowercase().cmp(&y.name.to_lowercase()))
     });
+    // below the column names, so that a click on those still sorts
+    hold(a, ui, Rect::from_min_max(pos2(area.min.x, TOP + 78.0 + d), area.max), &mut v, |t| t.0.clone());
     let top = |f: fn(&trail::Use) -> f64| v.iter().map(|u| f(&u.1)).fold(1.0, f64::max);
     let m = [top(|u| u.front), top(|u| u.open), top(|u| u.cpu), top(|u| u.disk), top(|u| u.net)];
     let cols = [Col("Name", 0.0, false), Col("In front", 104.0, true), Col("Open", 104.0, true), Col("Processor time", 128.0, true), Col("Disk", 100.0, true), Col("Network", 100.0, true)];

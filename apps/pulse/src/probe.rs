@@ -268,7 +268,7 @@ pub fn start(every: u64, seen: bool, demo: bool, each: impl Fn(&Snap, bool) + Se
                     *t.snap.lock().unwrap() = snap.clone();
                     each(&snap, seen);
                 }
-                if saved.elapsed() > Duration::from_secs(300) {
+                if saved.elapsed() > Duration::from_secs(60) {
                     saved = Instant::now();
                     t.trail.lock().unwrap().save();
                 }

@@ -209,8 +209,17 @@ fn wide(p: &Path) -> HSTRING {
 fn shell_item(p: &Path) -> Result<IShellItem> {
     unsafe { SHCreateItemFromParsingName(&wide(p), None) }
 }
+/// "RUNNER~1" is "runneradmin": the shell answers with long names, whatever it was asked with.
+fn long(p: &Path) -> PathBuf {
+    use std::os::windows::ffi::OsStringExt;
+    let mut b = vec![0u16; 32_768];
+    let n = unsafe { windows::Win32::Storage::FileSystem::GetLongPathNameW(&wide(p), Some(&mut b)) } as usize;
+    if n == 0 || n >= b.len() { p.to_path_buf() } else { std::ffi::OsString::from_wide(&b[..n]).into() }
+}
 /// Runs one batch through Windows. Returns what happened to the items asked for, and any complaint.
 fn engine(p: &Arc<Progress>, owner: isize, flags: FILEOPERATION_FLAGS, asked: &[PathBuf], fill: impl FnOnce(&IFileOperation) -> Result<()>) -> (Vec<(PathBuf, PathBuf)>, Option<String>) {
+    // folders report every child too; only the things asked for matter. Looked up now, while they are still there
+    let want: std::collections::HashSet<String> = asked.iter().map(|p| long(p).to_string_lossy().replace('/', "\\").to_lowercase()).collect();
     let made = Pairs::default();
     let r = (|| -> Result<bool> { unsafe {
         let op: IFileOperation = CoCreateInstance(&FileOperation, None, CLSCTX_ALL)?;
@@ -224,8 +233,6 @@ fn engine(p: &Arc<Progress>, owner: isize, flags: FILEOPERATION_FLAGS, asked: &[
         op.PerformOperations()?;
         Ok(op.GetAnyOperationsAborted().is_ok_and(|b| b.as_bool())) }
     })();
-    // folders report every child too; only the things asked for matter
-    let want: std::collections::HashSet<String> = asked.iter().map(|p| p.to_string_lossy().replace('/', "\\").to_lowercase()).collect();
     let v: Vec<_> = made.borrow().iter().filter(|(a, _)| want.contains(&a.to_string_lossy().to_lowercase())).cloned().collect();
     let trouble = match r {
         Ok(false) => None,
@@ -841,7 +848,23 @@ mod tests {
         let d = std::env::temp_dir().join(format!("stow-ops-{n}-{}", std::process::id()));
         let _ = std::fs::remove_dir_all(&d);
         std::fs::create_dir_all(&d).unwrap();
-        d
+        long(&d)
+    }
+    #[test]
+    fn short_names_can_be_undone() {
+        let d = scratch("a rather long name");
+        std::fs::create_dir(d.join("to")).unwrap();
+        std::fs::write(d.join("note.txt"), "keep me").unwrap();
+        let mut b = [0u16; 600];
+        let n = unsafe { windows::Win32::Storage::FileSystem::GetShortPathNameW(&wide(&d), Some(&mut b)) } as usize;
+        // some drives keep no short names: then this is the plain case
+        let short = PathBuf::from(String::from_utf16_lossy(&b[..n]));
+        eprintln!("short name used: {}", short != d);
+        let m = go(Job::Move { from: vec![short.join("note.txt")], to: short.join("to"), clash: Clash::KeepBoth });
+        assert_eq!(m.made.len(), 1, "{m:?} from {short:?}");
+        go(m.undo.unwrap().job());
+        assert_eq!(text(d.join("note.txt")), "keep me");
+        std::fs::remove_dir_all(d).unwrap();
     }
     fn go(j: Job) -> Outcome {
         let _c = Com::new();
