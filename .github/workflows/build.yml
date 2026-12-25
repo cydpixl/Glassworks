@@ -1,0 +1,30 @@
+name: Build
+on:
+  push:
+    branches: [main]
+  pull_request:
+permissions:
+  contents: read
+concurrency:
+  group: build-${{ github.ref }}
+  cancel-in-progress: true
+jobs:
+  app:
+    runs-on: windows-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        app: [cut, stow, reel, pulse, glassworks]
+    defaults:
+      run:
+        working-directory: apps/${{ matrix.app }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/cache@v4
+        with:
+          path: |
+            ~/.cargo/registry
+            apps/${{ matrix.app }}/target
+          key: ${{ matrix.app }}-${{ hashFiles(format('apps/{0}/Cargo.lock', matrix.app)) }}
+      - run: cargo build --release --locked
+      - run: cargo test --release --locked

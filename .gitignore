@@ -1,0 +1,10 @@
+target/
+dist/
+/apps/reel/vendor/
+/apps/glassworks/payload.bin
+*.log
+Thumbs.db
+desktop.ini
+# notes between the people and agents who work on this
+HANDOFF.md
+PLAN.md
